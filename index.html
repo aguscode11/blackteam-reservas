@@ -6,15 +6,44 @@
   <title>BLACK TEAM | Jiujitsu & Grappling</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #0A0A0A;
-      color: #F3F4F6;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #080809;
+      color: #F4F4F6;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
+    }
+    .font-display {
+      font-family: "Bebas Neue", system-ui, sans-serif;
+      letter-spacing: 0.06em;
+    }
+    .tatami-bg {
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(220, 38, 38, 0.18), transparent 55%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
+          transparent 1px,
+          transparent 24px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+    }
+    .card-surface {
+      background: linear-gradient(180deg, rgba(24, 24, 28, 0.96) 0%, rgba(15, 15, 18, 0.98) 100%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
     .attendees-scroll {
       max-height: 280px;
@@ -24,33 +53,33 @@
       touch-action: pan-y;
     }
     .attendees-scroll::-webkit-scrollbar { width: 6px; }
-    .attendees-scroll::-webkit-scrollbar-track { background: #141414; border-radius: 999px; }
+    .attendees-scroll::-webkit-scrollbar-track { background: #121216; border-radius: 999px; }
     .attendees-scroll::-webkit-scrollbar-thumb { background: #DC2626; border-radius: 999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col tatami-bg">
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-[#0A0A0A]/95 backdrop-blur border-b border-neutral-800 px-4 py-3">
+  <header class="sticky top-0 z-30 bg-[#080809]/90 backdrop-blur-md border-b border-white/10 px-4 py-3">
     <div class="max-w-md mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <!-- Logo SVG inspirado en BLACK TEAM -->
-        <svg class="w-10 h-10 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M18 18C18 32 30 38 45 38C45 32 32 28 24 18Z" fill="#DC2626"/>
-          <path d="M82 18C82 32 70 38 55 38C55 32 68 28 76 18Z" fill="#DC2626"/>
-          <path d="M27 36H47V84L27 68V36Z" stroke="#DC2626" stroke-width="6" fill="none"/>
-          <path d="M53 36H73V68L53 84V36Z" stroke="#DC2626" stroke-width="6" fill="none"/>
-          <line x1="27" y1="54" x2="47" y2="54" stroke="#DC2626" stroke-width="5"/>
-          <line x1="53" y1="54" x2="73" y2="54" stroke="#DC2626" stroke-width="5"/>
+        <svg class="w-11 h-11 shrink-0 drop-shadow-[0_0_12px_rgba(220,38,38,0.45)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 18C16 33 29 39 45 39C45 32 32 28 24 18Z" fill="#DC2626"/>
+          <path d="M84 18C84 33 71 39 55 39C55 32 68 28 76 18Z" fill="#DC2626"/>
+          <path d="M27 36H47V84L27 68V36Z" stroke="#EF4444" stroke-width="6" fill="rgba(220,38,38,0.12)"/>
+          <path d="M53 36H73V68L53 84V36Z" stroke="#EF4444" stroke-width="6" fill="rgba(220,38,38,0.12)"/>
+          <line x1="27" y1="54" x2="47" y2="54" stroke="#EF4444" stroke-width="5"/>
+          <line x1="53" y1="54" x2="73" y2="54" stroke="#EF4444" stroke-width="5"/>
         </svg>
         <div class="truncate">
-          <h1 class="text-base font-black tracking-wider text-red-600 leading-tight">BLACK TEAM</h1>
-          <p class="text-[10px] tracking-[0.22em] text-neutral-300 uppercase">Jiujitsu / Grappling</p>
+          <h1 class="font-display text-2xl text-white leading-none">BLACK <span class="text-red-500">TEAM</span></h1>
+          <p class="text-[10px] tracking-[0.24em] text-neutral-400 uppercase font-semibold">Jiujitsu &amp; Grappling</p>
         </div>
       </div>
 
       <button id="btn-cambiar-usuario"
-        class="min-h-[44px] px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs font-semibold text-neutral-200 active:scale-[0.98] shrink-0">
+        class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-neutral-200 active:scale-[0.98] shrink-0 transition">
         Cambiar
       </button>
     </div>
@@ -60,12 +89,13 @@
   <main class="flex-1 w-full max-w-md mx-auto px-4 py-4 pb-24 space-y-4">
 
     <!-- Usuario actual -->
-    <div id="banner-usuario" class="bg-[#161616] border border-neutral-800 rounded-2xl px-4 py-3 flex items-center justify-between">
-      <div>
-        <p class="text-[11px] uppercase tracking-wider text-neutral-400">Alumno activo</p>
-        <p id="usuario-nombre-display" class="text-sm font-bold text-white">-</p>
+    <div id="banner-usuario" class="card-surface border border-white/10 rounded-2xl px-4 py-3 flex items-center justify-between">
+      <div class="min-w-0">
+        <p class="text-[10px] uppercase tracking-[0.2em] text-neutral-400 font-semibold">Alumno activo</p>
+        <p id="usuario-nombre-display" class="text-sm font-bold text-white truncate">Sin identificar</p>
       </div>
-      <span id="estado-sync" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-900 font-semibold">
+      <span id="estado-sync" class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-semibold shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
         En vivo
       </span>
     </div>
@@ -77,12 +107,15 @@
     <section id="vista-turnos" class="space-y-4">
       <!-- Selector 7 días -->
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Elegí el día</p>
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-400">Elegí el día</p>
+          <span class="text-[10px] text-neutral-500 uppercase tracking-wider">Cupo máx. 20</span>
+        </div>
         <div id="selector-dias" class="flex gap-2 overflow-x-auto pb-1"></div>
       </div>
 
       <!-- Lista de turnos -->
-      <div id="contenedor-turnos" class="space-y-3">
+      <div id="contenedor-turnos" class="space-y-4">
         <p class="text-sm text-neutral-400 text-center py-6">Cargando horarios...</p>
       </div>
     </section>
@@ -90,8 +123,8 @@
     <!-- Vista: Mis Reservas -->
     <section id="vista-mis-reservas" class="hidden space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-white">Mis Reservas</h2>
-        <span id="badge-mis-reservas" class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-600/20 text-red-400 border border-red-800">0</span>
+        <h2 class="font-display text-2xl text-white">Mis Reservas</h2>
+        <span id="badge-mis-reservas" class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-600/20 text-red-300 border border-red-500/30">0</span>
       </div>
       <div id="contenedor-mis-reservas" class="space-y-3"></div>
     </section>
@@ -99,44 +132,42 @@
   </main>
 
   <!-- Navegación inferior fija -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0A0A0A]/95 backdrop-blur border-t border-neutral-800">
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#080809]/92 backdrop-blur-md border-t border-white/10">
     <div class="max-w-md mx-auto grid grid-cols-2 gap-2 p-2">
-      <button id="tab-turnos" class="min-h-[44px] rounded-xl text-sm font-bold bg-red-600 text-white active:scale-[0.98]">
+      <button id="tab-turnos" class="min-h-[44px] rounded-xl text-sm font-bold bg-red-600 text-white shadow-[0_0_20px_rgba(220,38,38,0.35)] active:scale-[0.98] transition">
         Turnos
       </button>
-      <button id="tab-mis" class="min-h-[44px] rounded-xl text-sm font-bold bg-neutral-900 text-neutral-300 border border-neutral-800 active:scale-[0.98]">
+      <button id="tab-mis" class="min-h-[44px] rounded-xl text-sm font-bold bg-white/5 text-neutral-300 border border-white/10 active:scale-[0.98] transition">
         Mis Reservas (<span id="nav-count">0</span>)
       </button>
     </div>
   </nav>
 
-  <!-- Modal Identificación de Alumno -->
+  <!-- Modal Identificación de Alumno (sin sugerencias ni autocompletado) -->
   <div id="modal-usuario" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-[#161616] border border-neutral-800 rounded-2xl p-5 space-y-4">
+    <div class="w-full max-w-sm card-surface border border-white/10 rounded-3xl p-5 space-y-4">
       <div class="text-center space-y-1">
-        <h2 class="text-lg font-black text-red-500 tracking-wide">BLACK TEAM</h2>
-        <p class="text-xs text-neutral-400">Ingresá tu nombre y apellido para reservar tu lugar en el tatami.</p>
+        <h2 class="font-display text-3xl text-white">BLACK <span class="text-red-500">TEAM</span></h2>
+        <p class="text-xs text-neutral-400">Escribí tu nombre y apellido para anotarte en el tatami.</p>
       </div>
-      <input id="input-nombre" type="text" placeholder="Ej: Agustín Ruiz"
-        class="w-full min-h-[44px] px-3 rounded-xl bg-neutral-950 border border-neutral-700 text-white text-sm focus:outline-none focus:border-red-600" />
+      <input id="input-nombre" type="text" autocomplete="off" autocapitalize="words" spellcheck="false"
+        placeholder="Nombre y apellido"
+        class="w-full min-h-[46px] px-3.5 rounded-xl bg-[#0A0A0C] border border-white/15 text-white text-sm placeholder:text-neutral-500 focus:outline-none focus:border-red-500" />
       <button id="btn-guardar-usuario"
-        class="w-full min-h-[44px] rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm active:scale-[0.98]">
-        Entrar
+        class="w-full min-h-[46px] rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-[0_0_20px_rgba(220,38,38,0.35)] active:scale-[0.98] transition">
+        Entrar al tatami
       </button>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURACIÓN DE SUPABASE
-    // =========================================================================
     const SUPABASE_URL = "https://jfixnfmeuahwtfwaankn.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmaXhuZm1ldWFod3Rmd2FhbmtuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODU2NTUsImV4cCI6MjExMzM2MTY1NX0.ix6jNGVv-Gng4rHub8WDucNTpVu7NeDYJiK5bOnsjlw";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Estado de la app
-    let usuarioNombre = localStorage.getItem("bt_usuario_nombre") || "";
-    let usuarioClave = localStorage.getItem("bt_usuario_clave") || "";
+    // Nunca precargamos ni sugerimos un nombre por defecto
+    let usuarioNombre = "";
+    let usuarioClave = "";
     let horariosBase = [];
     let reservas = [];
     let dias = generarProximosDias(7);
@@ -162,13 +193,42 @@
       return lista;
     }
 
+    function esModalidadGi(disciplina = "") {
+      const texto = String(disciplina).toLowerCase();
+      return texto.includes("gi") && !texto.includes("no-gi") && !texto.includes("nogi");
+    }
+
+    function iconoModalidad(disciplina = "") {
+      if (esModalidadGi(disciplina)) {
+        // Icono de Kimono / Gi (BJJ)
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/15 border border-red-500/35 text-red-300 text-[11px] font-bold">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3l4 3 4-3 5 4-2.5 5L16 10.5V21H8V10.5L5.5 12 3 7l5-4z"/>
+              <path d="M12 6v9"/>
+              <path d="M8 15h8"/>
+            </svg>
+            Kimono (GI)
+          </span>`;
+      }
+      // Vestimenta deportiva / No-Gi
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-neutral-200 text-[11px] font-bold">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 4h12l2 4-3 2v10H7V10L4 8l2-4z"/>
+            <path d="M10 4a2 2 0 0 0 4 0"/>
+          </svg>
+          No-Gi · Vestimenta deportiva
+        </span>`;
+    }
+
     function mostrarToast(texto, tipo = "ok") {
       const el = document.getElementById("toast");
       el.textContent = texto;
       el.className = "fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm px-4 py-3 rounded-xl text-sm font-semibold text-center shadow-lg " +
         (tipo === "error"
-          ? "bg-red-950 text-red-200 border border-red-700"
-          : "bg-emerald-950 text-emerald-200 border border-emerald-700");
+          ? "bg-red-950/95 text-red-200 border border-red-700"
+          : "bg-emerald-950/95 text-emerald-200 border border-emerald-700");
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
     }
@@ -180,26 +240,26 @@
     }
 
     async function cargarDatos() {
+      const cont = document.getElementById("contenedor-turnos");
       const fechasIso = dias.map(d => d.iso);
-      const [resHorarios, resReservas] = await Promise.all([
-        sb.from("horarios_base").select("*").order("id"),
-        sb.from("reservas").select("*").in("fecha", fechasIso).order("creado_en", { ascending: true })
-      ]);
+      try {
+        const [resHorarios, resReservas] = await Promise.all([
+          sb.from("horarios_base").select("*").order("id"),
+          sb.from("reservas").select("*").in("fecha", fechasIso).order("creado_en", { ascending: true })
+        ]);
 
-      if (resHorarios.error) {
-        mostrarToast("Error cargando horarios", "error");
-        console.error(resHorarios.error);
-        return;
-      }
-      if (resReservas.error) {
-        mostrarToast("Error cargando reservas", "error");
-        console.error(resReservas.error);
-        return;
-      }
+        if (resHorarios.error || resReservas.error) {
+          const msg = (resHorarios.error || resReservas.error).message;
+          cont.innerHTML = `<p class="text-sm text-red-400 text-center py-6">Error de Supabase: ${escaparHtml(msg)}</p>`;
+          return;
+        }
 
-      horariosBase = resHorarios.data || [];
-      reservas = resReservas.data || [];
-      renderizarTodo();
+        horariosBase = resHorarios.data || [];
+        reservas = resReservas.data || [];
+        renderizarTodo();
+      } catch (err) {
+        cont.innerHTML = `<p class="text-sm text-red-400 text-center py-6">Error de conexión: ${escaparHtml(err.message || err)}</p>`;
+      }
     }
 
     function renderizarDias() {
@@ -208,13 +268,13 @@
         const activo = d.iso === fechaSeleccionada;
         return `
           <button onclick="seleccionarFecha('${d.iso}')"
-            class="min-w-[68px] min-h-[56px] px-2 py-2 rounded-xl border text-center shrink-0 transition active:scale-[0.98] ${
+            class="min-w-[68px] min-h-[58px] px-2.5 py-2 rounded-2xl border text-center shrink-0 transition active:scale-[0.98] ${
               activo
-                ? "bg-red-600 border-red-500 text-white"
-                : "bg-[#161616] border-neutral-800 text-neutral-300"
+                ? "bg-red-600 border-red-400/60 text-white shadow-[0_0_18px_rgba(220,38,38,0.4)]"
+                : "card-surface border-white/10 text-neutral-300 hover:border-white/25"
             }">
-            <div class="text-[11px] font-semibold uppercase">${d.diaCorto}</div>
-            <div class="text-base font-black">${d.numero}</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider opacity-85">${d.diaCorto}</div>
+            <div class="font-display text-2xl leading-none mt-0.5">${d.numero}</div>
           </button>`;
       }).join("");
     }
@@ -237,30 +297,45 @@
           const lista = reservas.filter(r => r.fecha === fechaSeleccionada && r.horario_id === h.id);
           const ocupados = lista.length;
           const cap = h.capacidad || 20;
+          const libres = Math.max(0, cap - ocupados);
           const lleno = ocupados >= cap;
           const porcentaje = Math.min(100, Math.round((ocupados / cap) * 100));
-          const yaInscripto = lista.some(r => r.usuario_clave === usuarioClave);
+          const yaInscripto = Boolean(usuarioClave) && lista.some(r => r.usuario_clave === usuarioClave);
           const keyAcordeon = `${fechaSeleccionada}_${h.id}`;
           const abierto = acordeonesAbiertos.has(keyAcordeon);
+          const esGi = esModalidadGi(h.disciplina);
 
           return `
-            <article class="bg-[#161616] border ${yaInscripto ? "border-emerald-700" : lleno ? "border-red-900" : "border-neutral-800"} rounded-2xl p-4 space-y-3">
+            <article class="card-surface border ${
+              yaInscripto ? "border-emerald-500/60" : lleno ? "border-red-500/50" : "border-white/10"
+            } rounded-2xl p-4 space-y-3">
               <div class="flex items-start justify-between gap-2">
-                <div>
-                  <h3 class="text-base font-black text-white">${escaparHtml(h.horario)}</h3>
-                  <p class="text-xs font-semibold text-red-400">${escaparHtml(h.disciplina)}</p>
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-display text-2xl text-white leading-none">${escaparHtml(h.horario)}</h3>
+                    ${iconoModalidad(h.disciplina)}
+                  </div>
+                  <p class="text-xs text-neutral-400 font-medium">${
+                    esGi ? "Traé kimono limpio · Cinturón correspondiente" : "Ropa deportiva ajustada sin cierres ni botones"
+                  }</p>
                 </div>
-                <span class="text-xs font-black px-2.5 py-1 rounded-full ${
-                  lleno ? "bg-red-600/20 text-red-400 border border-red-800" : "bg-neutral-900 text-neutral-200 border border-neutral-700"
-                }">
-                  ${ocupados}/${cap}
-                </span>
+                <div class="text-right shrink-0">
+                  <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                    lleno
+                      ? "bg-red-600/20 text-red-300 border border-red-500/40"
+                      : "bg-white/5 text-white border border-white/15"
+                  }">
+                    ${ocupados}/${cap}
+                  </span>
+                  <p class="text-[10px] text-neutral-400 mt-1">${lleno ? "Completo" : `${libres} libres`}</p>
+                </div>
               </div>
 
               <!-- Barra de cupo -->
-              <div class="w-full h-2 bg-neutral-900 rounded-full overflow-hidden">
-                <div class="h-full transition-all duration-300 ${lleno ? "bg-red-600" : porcentaje >= 80 ? "bg-amber-500" : "bg-red-500"}"
-                  style="width: ${porcentaje}%"></div>
+              <div class="w-full h-2 bg-black/60 rounded-full overflow-hidden border border-white/5">
+                <div class="h-full transition-all duration-300 ${
+                  lleno ? "bg-red-600" : porcentaje >= 80 ? "bg-amber-500" : "bg-gradient-to-r from-red-700 to-red-500"
+                }" style="width: ${porcentaje}%"></div>
               </div>
 
               <!-- Acciones -->
@@ -268,21 +343,21 @@
                 ${
                   yaInscripto
                     ? `<button onclick="cancelar('${fechaSeleccionada}', '${h.id}')"
-                         class="flex-1 min-h-[44px] rounded-xl bg-neutral-900 border border-red-700 text-red-400 font-bold text-sm active:scale-[0.98]">
-                         Cancelar reserva
+                         class="flex-1 min-h-[44px] rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 font-bold text-sm active:scale-[0.98] transition">
+                         Anotado · Cancelar
                        </button>`
                     : lleno
                       ? `<button disabled
-                           class="flex-1 min-h-[44px] rounded-xl bg-neutral-800 text-neutral-500 font-bold text-sm cursor-not-allowed">
+                           class="flex-1 min-h-[44px] rounded-xl bg-white/5 border border-white/10 text-neutral-500 font-bold text-sm cursor-not-allowed">
                            Cupo completo (20/20)
                          </button>`
                       : `<button onclick="reservar('${fechaSeleccionada}', '${h.id}')"
-                           class="flex-1 min-h-[44px] rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm active:scale-[0.98]">
+                           class="flex-1 min-h-[44px] rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-[0_0_16px_rgba(220,38,38,0.3)] active:scale-[0.98] transition">
                            Reservar lugar
                          </button>`
                 }
                 <button onclick="toggleLista('${keyAcordeon}')"
-                  class="min-h-[44px] px-3 rounded-xl bg-neutral-900 border border-neutral-700 text-neutral-200 text-xs font-semibold active:scale-[0.98]">
+                  class="min-h-[44px] px-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-200 text-xs font-semibold active:scale-[0.98] transition">
                   ${abierto ? "Ocultar" : "Ver"} (${ocupados})
                 </button>
               </div>
@@ -290,20 +365,20 @@
               <!-- Lista desplegable con scroll táctil fluido -->
               ${
                 abierto
-                  ? `<div class="pt-2 border-t border-neutral-800">
-                       <p class="text-[11px] uppercase tracking-wider text-neutral-400 mb-2">Inscriptos (${ocupados}/${cap})</p>
+                  ? `<div class="pt-2.5 border-t border-white/10">
+                       <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-400 font-bold mb-2">Inscriptos (${ocupados}/${cap})</p>
                        ${
                          lista.length === 0
                            ? `<p class="text-xs text-neutral-500 py-2">Todavía no hay anotados.</p>`
                            : `<ul class="attendees-scroll pr-1 space-y-1.5">
                                 ${lista.map((r, idx) => `
-                                  <li class="flex items-center justify-between text-xs px-3 py-2 rounded-lg ${
-                                    r.usuario_clave === usuarioClave
-                                      ? "bg-emerald-950/60 border border-emerald-800 text-emerald-300 font-bold"
-                                      : "bg-neutral-900/90 border border-neutral-800 text-neutral-200"
+                                  <li class="flex items-center justify-between text-xs px-3 py-2 rounded-xl ${
+                                    usuarioClave && r.usuario_clave === usuarioClave
+                                      ? "bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 font-bold"
+                                      : "bg-black/45 border border-white/10 text-neutral-200"
                                   }">
                                     <span>${idx + 1}. ${escaparHtml(r.usuario_nombre)}</span>
-                                    ${r.usuario_clave === usuarioClave ? `<span class="text-[10px]">Vos</span>` : ""}
+                                    ${usuarioClave && r.usuario_clave === usuarioClave ? `<span class="text-[10px] uppercase tracking-wider">Vos</span>` : ""}
                                   </li>`).join("")}
                               </ul>`
                        }
@@ -315,20 +390,27 @@
 
         return `
           <div class="space-y-2.5">
-            <h2 class="text-xs font-bold uppercase tracking-widest text-neutral-400">${b.titulo}</h2>
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-red-600"></span>
+              <h2 class="font-display text-xl text-neutral-200 tracking-wider">${b.titulo}</h2>
+            </div>
             ${cards}
           </div>`;
       }).join("");
     }
 
     function renderizarMisReservas() {
-      const mias = reservas.filter(r => r.usuario_clave === usuarioClave);
+      const mias = usuarioClave ? reservas.filter(r => r.usuario_clave === usuarioClave) : [];
       document.getElementById("nav-count").textContent = mias.length;
       document.getElementById("badge-mis-reservas").textContent = mias.length;
 
       const cont = document.getElementById("contenedor-mis-reservas");
+      if (!usuarioClave) {
+        cont.innerHTML = `<div class="card-surface border border-white/10 rounded-2xl p-6 text-center text-sm text-neutral-400">Ingresá tu nombre desde "Cambiar" para ver tus reservas.</div>`;
+        return;
+      }
       if (!mias.length) {
-        cont.innerHTML = `<div class="bg-[#161616] border border-neutral-800 rounded-2xl p-6 text-center text-sm text-neutral-400">No tenés reservas activas para los próximos 7 días.</div>`;
+        cont.innerHTML = `<div class="card-surface border border-white/10 rounded-2xl p-6 text-center text-sm text-neutral-400">No tenés reservas activas para los próximos 7 días.</div>`;
         return;
       }
 
@@ -336,14 +418,14 @@
         const h = horariosBase.find(x => x.id === r.horario_id);
         const d = dias.find(x => x.iso === r.fecha);
         return `
-          <div class="bg-[#161616] border border-neutral-800 rounded-2xl p-4 flex items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-semibold text-neutral-400">${d ? d.etiqueta : r.fecha}</p>
-              <p class="text-sm font-black text-white">${h ? escaparHtml(h.horario) : r.horario_id}</p>
-              <p class="text-xs text-red-400 font-semibold">${h ? escaparHtml(h.disciplina) : ""}</p>
+          <div class="card-surface border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <p class="text-[11px] font-semibold text-neutral-400">${d ? d.etiqueta : r.fecha}</p>
+              <p class="font-display text-2xl text-white leading-none">${h ? escaparHtml(h.horario) : r.horario_id}</p>
+              <div>${h ? iconoModalidad(h.disciplina) : ""}</div>
             </div>
             <button onclick="cancelar('${r.fecha}', '${r.horario_id}')"
-              class="min-h-[44px] px-3 rounded-xl bg-neutral-900 border border-red-700 text-red-400 text-xs font-bold active:scale-[0.98]">
+              class="min-h-[44px] px-3.5 rounded-xl bg-red-600/15 border border-red-500/40 text-red-300 text-xs font-bold active:scale-[0.98]">
               Cancelar
             </button>
           </div>`;
@@ -410,8 +492,10 @@
     };
 
     function abrirModalUsuario() {
-      document.getElementById("input-nombre").value = usuarioNombre;
+      const input = document.getElementById("input-nombre");
+      input.value = "";
       document.getElementById("modal-usuario").classList.remove("hidden");
+      setTimeout(() => input.focus(), 50);
     }
 
     document.getElementById("btn-cambiar-usuario").addEventListener("click", abrirModalUsuario);
@@ -423,27 +507,23 @@
       }
       usuarioNombre = val;
       usuarioClave = val.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
-      localStorage.setItem("bt_usuario_nombre", usuarioNombre);
-      localStorage.setItem("bt_usuario_clave", usuarioClave);
       document.getElementById("modal-usuario").classList.add("hidden");
       renderizarTodo();
     });
 
-    // Navegación inferior
     document.getElementById("tab-turnos").addEventListener("click", () => {
       document.getElementById("vista-turnos").classList.remove("hidden");
       document.getElementById("vista-mis-reservas").classList.add("hidden");
-      document.getElementById("tab-turnos").className = "min-h-[44px] rounded-xl text-sm font-bold bg-red-600 text-white active:scale-[0.98]";
-      document.getElementById("tab-mis").className = "min-h-[44px] rounded-xl text-sm font-bold bg-neutral-900 text-neutral-300 border border-neutral-800 active:scale-[0.98]";
+      document.getElementById("tab-turnos").className = "min-h-[44px] rounded-xl text-sm font-bold bg-red-600 text-white shadow-[0_0_20px_rgba(220,38,38,0.35)] active:scale-[0.98] transition";
+      document.getElementById("tab-mis").className = "min-h-[44px] rounded-xl text-sm font-bold bg-white/5 text-neutral-300 border border-white/10 active:scale-[0.98] transition";
     });
     document.getElementById("tab-mis").addEventListener("click", () => {
       document.getElementById("vista-turnos").classList.add("hidden");
       document.getElementById("vista-mis-reservas").classList.remove("hidden");
-      document.getElementById("tab-mis").className = "min-h-[44px] rounded-xl text-sm font-bold bg-red-600 text-white active:scale-[0.98]";
-      document.getElementById("tab-turnos").className = "min-h-[44px] rounded-xl text-sm font-bold bg-neutral-900 text-neutral-300 border border-neutral-800 active:scale-[0.98]";
+      document.getElementById("tab-mis").className = "min-h-[44px] rounded-xl text-sm font-bold bg-red-600 text-white shadow-[0_0_20px_rgba(220,38,38,0.35)] active:scale-[0.98] transition";
+      document.getElementById("tab-turnos").className = "min-h-[44px] rounded-xl text-sm font-bold bg-white/5 text-neutral-300 border border-white/10 active:scale-[0.98] transition";
     });
 
-    // Suscripción en tiempo real
     function iniciarRealtime() {
       sb.channel("blackteam-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "reservas" }, () => {
@@ -452,8 +532,9 @@
         .subscribe();
     }
 
-    // Arranque
-    if (!usuarioNombre || !usuarioClave) abrirModalUsuario();
+    // Siempre arranca sin nombre sugerido ni guardado previo en el navegador
+    localStorage.removeItem("bt_usuario_nombre");
+    localStorage.removeItem("bt_usuario_clave");
     cargarDatos();
     iniciarRealtime();
   </script>
