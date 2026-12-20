@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BLACK TEAM | Jiujitsu & Grappling</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0A0A0A;
+      color: #F3F4F6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .attendees-scroll {
+      max-height: 280px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .attendees-scroll::-webkit-scrollbar { width: 6px; }
+    .attendees-scroll::-webkit-scrollbar-track { background: #141414; border-radius: 999px; }
+    .attendees-scroll::-webkit-scrollbar-thumb { background: #DC2626; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#0A0A0A]/95 backdrop-blur border-b border-neutral-800 px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Logo SVG inspirado en BLACK TEAM -->
+        <svg class="w-10 h-10 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 18C18 32 30 38 45 38C45 32 32 28 24 18Z" fill="#DC2626"/>
+          <path d="M82 18C82 32 70 38 55 38C55 32 68 28 76 18Z" fill="#DC2626"/>
+          <path d="M27 36H47V84L27 68V36Z" stroke="#DC2626" stroke-width="6" fill="none"/>
+          <path d="M53 36H73V68L53 84V36Z" stroke="#DC2626" stroke-width="6" fill="none"/>
+          <line x1="27" y1="54" x2="47" y2="54" stroke="#DC2626" stroke-width="5"/>
+          <line x1="53" y1="54" x2="73" y2="54" stroke="#DC2626" stroke-width="5"/>
+        </svg>
+        <div class="truncate">
+          <h1 class="text-base font-black tracking-wider text-red-600 leading-tight">BLACK TEAM</h1>
+          <p class="text-[10px] tracking-[0.22em] text-neutral-300 uppercase">Jiujitsu / Grappling</p>
+        </div>
+      </div>
+
+      <button id="btn-cambiar-usuario"
+        class="min-h-[44px] px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs font-semibold text-neutral-200 active:scale-[0.98] shrink-0">
+        Cambiar
+      </button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 w-full max-w-md mx-auto px-4 py-4 pb-24 space-y-4">
+
+    <!-- Usuario actual -->
+    <div id="banner-usuario" class="bg-[#161616] border border-neutral-800 rounded-2xl px-4 py-3 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-neutral-400">Alumno activo</p>
+        <p id="usuario-nombre-display" class="text-sm font-bold text-white">-</p>
+      </div>
+      <span id="estado-sync" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-900 font-semibold">
+        En vivo
+      </span>
+    </div>
+
+    <!-- Alerta de feedback -->
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm px-4 py-3 rounded-xl text-sm font-semibold text-center shadow-lg"></div>
+
+    <!-- Vista: Turnos -->
+    <section id="vista-turnos" class="space-y-4">
+      <!-- Selector 7 días -->
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">Elegí el día</p>
+        <div id="selector-dias" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Lista de turnos -->
+      <div id="contenedor-turnos" class="space-y-3">
+        <p class="text-sm text-neutral-400 text-center py-6">Cargando horarios...</p>
+      </div>
+    </section>
+
+    <!-- Vista: Mis Reservas -->
+    <section id="vista-mis-reservas" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Mis Reservas</h2>
+        <span id="badge-mis-reservas" class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-600/20 text-red-400 border border-red-800">0</span>
+      </div>
+      <div id="contenedor-mis-reservas" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Navegación inferior fija -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0A0A0A]/95 backdrop-blur border-t border-neutral-800">
+    <div class="max-w-md mx-auto grid grid-cols-2 gap-2 p-2">
+      <button id="tab-turnos" class="min-h-[44px] rounded-xl text-sm font-bold bg-red-600 text-white active:scale-[0.98]">
+        Turnos
+      </button>
+      <button id="tab-mis" class="min-h-[44px] rounded-xl text-sm font-bold bg-neutral-900 text-neutral-300 border border-neutral-800 active:scale-[0.98]">
+        Mis Reservas (<span id="nav-count">0</span>)
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Identificación de Alumno -->
+  <div id="modal-usuario" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#161616] border border-neutral-800 rounded-2xl p-5 space-y-4">
+      <div class="text-center space-y-1">
+        <h2 class="text-lg font-black text-red-500 tracking-wide">BLACK TEAM</h2>
+        <p class="text-xs text-neutral-400">Ingresá tu nombre y apellido para reservar tu lugar en el tatami.</p>
+      </div>
+      <input id="input-nombre" type="text" placeholder="Ej: Agustín Ruiz"
+        class="w-full min-h-[44px] px-3 rounded-xl bg-neutral-950 border border-neutral-700 text-white text-sm focus:outline-none focus:border-red-600" />
+      <button id="btn-guardar-usuario"
+        class="w-full min-h-[44px] rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm active:scale-[0.98]">
+        Entrar
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN DE SUPABASE
+    // =========================================================================
+    const SUPABASE_URL = "https://jfixnfmeuahwtfwaankn.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmaXhuZm1ldWFod3Rmd2FhbmtuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODU2NTUsImV4cCI6MjExMzM2MTY1NX0.ix6jNGVv-Gng4rHub8WDucNTpVu7NeDYJiK5bOnsjlw";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Estado de la app
+    let usuarioNombre = localStorage.getItem("bt_usuario_nombre") || "";
+    let usuarioClave = localStorage.getItem("bt_usuario_clave") || "";
+    let horariosBase = [];
+    let reservas = [];
+    let dias = generarProximosDias(7);
+    let fechaSeleccionada = dias[0].iso;
+    let acordeonesAbiertos = new Set();
+
+    function generarProximosDias(cantidad) {
+      const lista = [];
+      const nombres = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+      const hoy = new Date();
+      for (let i = 0; i < cantidad; i++) {
+        const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        lista.push({
+          iso: `${yyyy}-${mm}-${dd}`,
+          diaCorto: i === 0 ? "Hoy" : nombres[d.getDay()],
+          numero: dd,
+          etiqueta: i === 0 ? `Hoy ${dd}/${mm}` : `${nombres[d.getDay()]} ${dd}/${mm}`
+        });
+      }
+      return lista;
+    }
+
+    function mostrarToast(texto, tipo = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = texto;
+      el.className = "fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm px-4 py-3 rounded-xl text-sm font-semibold text-center shadow-lg " +
+        (tipo === "error"
+          ? "bg-red-950 text-red-200 border border-red-700"
+          : "bg-emerald-950 text-emerald-200 border border-emerald-700");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escaparHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    async function cargarDatos() {
+      const fechasIso = dias.map(d => d.iso);
+      const [resHorarios, resReservas] = await Promise.all([
+        sb.from("horarios_base").select("*").order("id"),
+        sb.from("reservas").select("*").in("fecha", fechasIso).order("creado_en", { ascending: true })
+      ]);
+
+      if (resHorarios.error) {
+        mostrarToast("Error cargando horarios", "error");
+        console.error(resHorarios.error);
+        return;
+      }
+      if (resReservas.error) {
+        mostrarToast("Error cargando reservas", "error");
+        console.error(resReservas.error);
+        return;
+      }
+
+      horariosBase = resHorarios.data || [];
+      reservas = resReservas.data || [];
+      renderizarTodo();
+    }
+
+    function renderizarDias() {
+      const cont = document.getElementById("selector-dias");
+      cont.innerHTML = dias.map(d => {
+        const activo = d.iso === fechaSeleccionada;
+        return `
+          <button onclick="seleccionarFecha('${d.iso}')"
+            class="min-w-[68px] min-h-[56px] px-2 py-2 rounded-xl border text-center shrink-0 transition active:scale-[0.98] ${
+              activo
+                ? "bg-red-600 border-red-500 text-white"
+                : "bg-[#161616] border-neutral-800 text-neutral-300"
+            }">
+            <div class="text-[11px] font-semibold uppercase">${d.diaCorto}</div>
+            <div class="text-base font-black">${d.numero}</div>
+          </button>`;
+      }).join("");
+    }
+
+    function renderizarTurnos() {
+      const cont = document.getElementById("contenedor-turnos");
+      if (!horariosBase.length) {
+        cont.innerHTML = `<p class="text-sm text-neutral-400 text-center py-6">No hay horarios cargados.</p>`;
+        return;
+      }
+
+      const bloques = [
+        { key: "mañana", titulo: "Turno Mañana" },
+        { key: "tarde", titulo: "Turno Tarde" }
+      ];
+
+      cont.innerHTML = bloques.map(b => {
+        const items = horariosBase.filter(h => h.bloque === b.key);
+        const cards = items.map(h => {
+          const lista = reservas.filter(r => r.fecha === fechaSeleccionada && r.horario_id === h.id);
+          const ocupados = lista.length;
+          const cap = h.capacidad || 20;
+          const lleno = ocupados >= cap;
+          const porcentaje = Math.min(100, Math.round((ocupados / cap) * 100));
+          const yaInscripto = lista.some(r => r.usuario_clave === usuarioClave);
+          const keyAcordeon = `${fechaSeleccionada}_${h.id}`;
+          const abierto = acordeonesAbiertos.has(keyAcordeon);
+
+          return `
+            <article class="bg-[#161616] border ${yaInscripto ? "border-emerald-700" : lleno ? "border-red-900" : "border-neutral-800"} rounded-2xl p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-black text-white">${escaparHtml(h.horario)}</h3>
+                  <p class="text-xs font-semibold text-red-400">${escaparHtml(h.disciplina)}</p>
+                </div>
+                <span class="text-xs font-black px-2.5 py-1 rounded-full ${
+                  lleno ? "bg-red-600/20 text-red-400 border border-red-800" : "bg-neutral-900 text-neutral-200 border border-neutral-700"
+                }">
+                  ${ocupados}/${cap}
+                </span>
+              </div>
+
+              <!-- Barra de cupo -->
+              <div class="w-full h-2 bg-neutral-900 rounded-full overflow-hidden">
+                <div class="h-full transition-all duration-300 ${lleno ? "bg-red-600" : porcentaje >= 80 ? "bg-amber-500" : "bg-red-500"}"
+                  style="width: ${porcentaje}%"></div>
+              </div>
+
+              <!-- Acciones -->
+              <div class="flex gap-2">
+                ${
+                  yaInscripto
+                    ? `<button onclick="cancelar('${fechaSeleccionada}', '${h.id}')"
+                         class="flex-1 min-h-[44px] rounded-xl bg-neutral-900 border border-red-700 text-red-400 font-bold text-sm active:scale-[0.98]">
+                         Cancelar reserva
+                       </button>`
+                    : lleno
+                      ? `<button disabled
+                           class="flex-1 min-h-[44px] rounded-xl bg-neutral-800 text-neutral-500 font-bold text-sm cursor-not-allowed">
+                           Cupo completo (20/20)
+                         </button>`
+                      : `<button onclick="reservar('${fechaSeleccionada}', '${h.id}')"
+                           class="flex-1 min-h-[44px] rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm active:scale-[0.98]">
+                           Reservar lugar
+                         </button>`
+                }
+                <button onclick="toggleLista('${keyAcordeon}')"
+                  class="min-h-[44px] px-3 rounded-xl bg-neutral-900 border border-neutral-700 text-neutral-200 text-xs font-semibold active:scale-[0.98]">
+                  ${abierto ? "Ocultar" : "Ver"} (${ocupados})
+                </button>
+              </div>
+
+              <!-- Lista desplegable con scroll táctil fluido -->
+              ${
+                abierto
+                  ? `<div class="pt-2 border-t border-neutral-800">
+                       <p class="text-[11px] uppercase tracking-wider text-neutral-400 mb-2">Inscriptos (${ocupados}/${cap})</p>
+                       ${
+                         lista.length === 0
+                           ? `<p class="text-xs text-neutral-500 py-2">Todavía no hay anotados.</p>`
+                           : `<ul class="attendees-scroll pr-1 space-y-1.5">
+                                ${lista.map((r, idx) => `
+                                  <li class="flex items-center justify-between text-xs px-3 py-2 rounded-lg ${
+                                    r.usuario_clave === usuarioClave
+                                      ? "bg-emerald-950/60 border border-emerald-800 text-emerald-300 font-bold"
+                                      : "bg-neutral-900/90 border border-neutral-800 text-neutral-200"
+                                  }">
+                                    <span>${idx + 1}. ${escaparHtml(r.usuario_nombre)}</span>
+                                    ${r.usuario_clave === usuarioClave ? `<span class="text-[10px]">Vos</span>` : ""}
+                                  </li>`).join("")}
+                              </ul>`
+                       }
+                     </div>`
+                  : ""
+              }
+            </article>`;
+        }).join("");
+
+        return `
+          <div class="space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-neutral-400">${b.titulo}</h2>
+            ${cards}
+          </div>`;
+      }).join("");
+    }
+
+    function renderizarMisReservas() {
+      const mias = reservas.filter(r => r.usuario_clave === usuarioClave);
+      document.getElementById("nav-count").textContent = mias.length;
+      document.getElementById("badge-mis-reservas").textContent = mias.length;
+
+      const cont = document.getElementById("contenedor-mis-reservas");
+      if (!mias.length) {
+        cont.innerHTML = `<div class="bg-[#161616] border border-neutral-800 rounded-2xl p-6 text-center text-sm text-neutral-400">No tenés reservas activas para los próximos 7 días.</div>`;
+        return;
+      }
+
+      cont.innerHTML = mias.map(r => {
+        const h = horariosBase.find(x => x.id === r.horario_id);
+        const d = dias.find(x => x.iso === r.fecha);
+        return `
+          <div class="bg-[#161616] border border-neutral-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold text-neutral-400">${d ? d.etiqueta : r.fecha}</p>
+              <p class="text-sm font-black text-white">${h ? escaparHtml(h.horario) : r.horario_id}</p>
+              <p class="text-xs text-red-400 font-semibold">${h ? escaparHtml(h.disciplina) : ""}</p>
+            </div>
+            <button onclick="cancelar('${r.fecha}', '${r.horario_id}')"
+              class="min-h-[44px] px-3 rounded-xl bg-neutral-900 border border-red-700 text-red-400 text-xs font-bold active:scale-[0.98]">
+              Cancelar
+            </button>
+          </div>`;
+      }).join("");
+    }
+
+    function renderizarTodo() {
+      document.getElementById("usuario-nombre-display").textContent = usuarioNombre || "Sin identificar";
+      renderizarDias();
+      renderizarTurnos();
+      renderizarMisReservas();
+    }
+
+    window.seleccionarFecha = (iso) => {
+      fechaSeleccionada = iso;
+      renderizarTodo();
+    };
+
+    window.toggleLista = (key) => {
+      if (acordeonesAbiertos.has(key)) acordeonesAbiertos.delete(key);
+      else acordeonesAbiertos.add(key);
+      renderizarTurnos();
+    };
+
+    window.reservar = async (fecha, horarioId) => {
+      if (!usuarioNombre || !usuarioClave) {
+        abrirModalUsuario();
+        return;
+      }
+      const { data, error } = await sb.rpc("reservar_turno", {
+        p_fecha: fecha,
+        p_horario_id: horarioId,
+        p_usuario_nombre: usuarioNombre,
+        p_usuario_clave: usuarioClave
+      });
+      if (error) {
+        mostrarToast("No se pudo reservar. Probá de nuevo.", "error");
+        console.error(error);
+        return;
+      }
+      if (!data.ok) {
+        if (data.error === "CUPO_COMPLETO") mostrarToast("Este turno ya llegó a 20/20.", "error");
+        else if (data.error === "YA_INSCRIPTO") mostrarToast("Ya estás inscripto en este turno.", "error");
+        else mostrarToast("No se pudo completar la reserva.", "error");
+        return;
+      }
+      mostrarToast("¡Lugar reservado!");
+      await cargarDatos();
+    };
+
+    window.cancelar = async (fecha, horarioId) => {
+      const { data, error } = await sb.rpc("cancelar_turno", {
+        p_fecha: fecha,
+        p_horario_id: horarioId,
+        p_usuario_clave: usuarioClave
+      });
+      if (error) {
+        mostrarToast("Error al cancelar.", "error");
+        console.error(error);
+        return;
+      }
+      if (data.ok) mostrarToast("Reserva cancelada.");
+      await cargarDatos();
+    };
+
+    function abrirModalUsuario() {
+      document.getElementById("input-nombre").value = usuarioNombre;
+      document.getElementById("modal-usuario").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-cambiar-usuario").addEventListener("click", abrirModalUsuario);
+    document.getElementById("btn-guardar-usuario").addEventListener("click", () => {
+      const val = document.getElementById("input-nombre").value.trim();
+      if (val.length < 2) {
+        mostrarToast("Escribí tu nombre y apellido.", "error");
+        return;
+      }
+      usuarioNombre = val;
+      usuarioClave = val.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
+      localStorage.setItem("bt_usuario_nombre", usuarioNombre);
+      localStorage.setItem("bt_usuario_clave", usuarioClave);
+      document.getElementById("modal-usuario").classList.add("hidden");
+      renderizarTodo();
+    });
+
+    // Navegación inferior
+    document.getElementById("tab-turnos").addEventListener("click", () => {
+      document.getElementById("vista-turnos").classList.remove("hidden");
+      document.getElementById("vista-mis-reservas").classList.add("hidden");
+      document.getElementById("tab-turnos").className = "min-h-[44px] rounded-xl text-sm font-bold bg-red-600 text-white active:scale-[0.98]";
+      document.getElementById("tab-mis").className = "min-h-[44px] rounded-xl text-sm font-bold bg-neutral-900 text-neutral-300 border border-neutral-800 active:scale-[0.98]";
+    });
+    document.getElementById("tab-mis").addEventListener("click", () => {
+      document.getElementById("vista-turnos").classList.add("hidden");
+      document.getElementById("vista-mis-reservas").classList.remove("hidden");
+      document.getElementById("tab-mis").className = "min-h-[44px] rounded-xl text-sm font-bold bg-red-600 text-white active:scale-[0.98]";
+      document.getElementById("tab-turnos").className = "min-h-[44px] rounded-xl text-sm font-bold bg-neutral-900 text-neutral-300 border border-neutral-800 active:scale-[0.98]";
+    });
+
+    // Suscripción en tiempo real
+    function iniciarRealtime() {
+      sb.channel("blackteam-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "reservas" }, () => {
+          cargarDatos();
+        })
+        .subscribe();
+    }
+
+    // Arranque
+    if (!usuarioNombre || !usuarioClave) abrirModalUsuario();
+    cargarDatos();
+    iniciarRealtime();
+  </script>
+</body>
+</html>
